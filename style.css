@@ -1,0 +1,290 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+ --ink:#1d1d1f;--muted:#67676d;--page:#f5f5f7;--surface:#fff;--soft:#f1f1f3;
+ --line:rgba(0,0,0,.09);--hover:rgba(0,0,0,.035);--chrome:rgba(250,250,252,.82);
+ --elevation:0 2px 5px #00000005,0 8px 30px #00000004,0 0 0 1px #00000005;
+ --popup:0 10px 45px #0002,0 1px 8px #0001;
+ --space:clamp(16px,2.2vw,32px);--header:68px;
+ font:100%/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",system-ui,sans-serif;
+ font-optical-sizing:auto;font-variant-numeric:tabular-nums;
+ scroll-padding-top:calc(var(--header) + 16px)
+}
+body{margin:0;background:var(--page);color:var(--ink);font-size:.875rem}
+.wrap{width:min(1280px,92%);margin:auto}
+.flex,button,.btn,.logo,#query{display:flex;align-items:center;gap:10px}
+a{color:inherit;text-decoration:none}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;flex-shrink:0}
+h1,h2,h3{margin:0;line-height:1.25;letter-spacing:-.015em;font-weight:620}
+h1{font-size:clamp(1.85rem,3vw,2.5rem);font-weight:650;letter-spacing:-.035em;line-height:1.14;overflow-wrap:anywhere}
+h2{font-size:1.25rem}
+h3{font-size:1rem}
+small,footer,#pages{font-size:.78rem;letter-spacing:.004em;color:var(--muted)}
+button,.btn,input,select{appearance:none;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:0 14px;min-width:0;height:38px}
+button,.btn,select,summary{touch-action:manipulation;cursor:pointer}
+button,.btn,select{white-space:nowrap;justify-content:center;gap:7px;font-size:.84rem;font-weight:510;border-radius:30px;transition:background .15s,transform .17s,box-shadow .15s}
+button:active:not(:disabled),.btn:active{transform:scale(.965);transition-duration:70ms}
+button:disabled{opacity:.45;cursor:default}
+.primary,#findPapers[aria-expanded=true]{background:var(--ink);color:var(--surface);border-color:transparent}
+.plain{background:none;border:0;padding-inline:9px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+select{appearance:auto;padding-inline:12px}
+@media(hover:hover){
+ button:not(:disabled):hover,.btn:hover,select:hover{background:var(--soft)}
+ .primary:not(:disabled):hover,#findPapers[aria-expanded=true]:hover{background:var(--ink);opacity:.85}
+ .item:hover,tbody tr:hover,#papersList summary:hover{background:var(--hover)}
+ #papersList a:hover,#body a:hover{text-decoration:underline;text-underline-offset:3px}
+}
+
+/* 导航与检索 */
+header{background:var(--chrome);position:sticky;top:0;z-index:10;-webkit-backdrop-filter:saturate(150%) blur(24px);backdrop-filter:saturate(150%) blur(24px);box-shadow:0 1px var(--line)}
+header .wrap{height:var(--header);gap:16px;position:relative}
+.logo{letter-spacing:-.045em;font-size:1.45rem;font-weight:680;gap:7px}
+.logo svg{width:32px;height:32px}
+.brand{font-weight:500;color:var(--muted);font-size:.83rem;border-left:1px solid var(--line);padding-left:16px}
+#sources{margin-left:auto;margin-right:-8px}
+#query{position:absolute;left:50%;transform:translateX(-50%);width:min(435px,40%);background:var(--hover);border:1px solid var(--line);border-radius:24px;padding:4px 4px 4px 15px;gap:9px;transition:box-shadow .15s,background .15s}
+#query:focus-within{background:var(--surface);box-shadow:0 0 0 3px var(--line)}
+#query>svg{color:var(--muted);width:18px;height:18px}
+#q{flex:1;background:none;padding:0;outline:none;border:0;height:30px;font-size:.94rem}
+#query>button{height:30px;padding-inline:17px;font-size:.8rem}
+.pop{position:absolute;z-index:5;top:calc(100% + 10px);right:0;background:var(--surface);border:1px solid var(--line);box-shadow:var(--popup);border-radius:18px;padding:18px;transform-origin:top right}
+#examples{left:0;transform-origin:top center}
+#presets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#presets button{height:32px;font-size:.8rem;padding-inline:10px}
+.lead{margin:35px 0 29px;gap:17px}
+#sphere{width:78px;height:78px;stroke:var(--muted);stroke-width:1.15;transform:rotate(-22deg)}
+#sphere path:not(.reticle){opacity:.47}
+#sphere .reticle{stroke:currentColor;stroke-width:2}
+.target{min-width:0}
+#coords{margin-top:7px;display:flex;flex-wrap:wrap;gap:3px 18px;font-size:.88rem}
+#coords b{font-size:.8rem;color:var(--muted);font-weight:500;margin-right:6px}
+.actions{margin-left:auto;flex-shrink:0;gap:9px}
+.actions>*{height:40px;padding-inline:17px;box-shadow:0 1px 3px #00000005}
+#findPapers[aria-expanded=true]{box-shadow:0 0 0 3px var(--surface),0 0 0 4px var(--line)}
+#message,#notice{padding:12px 17px;background:var(--surface);margin:16px 0;border-radius:13px;font-size:.84rem}
+#message{border-inline-start:4px solid}
+.empty{text-align:center;color:var(--muted);padding:40px 14px}
+
+/* 时间轴 */
+.card{background:var(--surface);border-radius:23px;box-shadow:var(--elevation);min-width:0}
+#timeline{container:timeline / inline-size}
+.title{padding:23px var(--space) 0;flex-wrap:wrap;gap:12px}
+.title>span{font-size:.83rem;color:var(--muted)}
+.right,select,#close,#near{position:relative;margin-left:auto;max-width:100%}
+#dates,select,#pages button{height:34px;background:var(--soft);border:0;padding-inline:13px}
+#dates{max-width:100%}
+#range{overflow:hidden;text-overflow:ellipsis}
+#dates svg:last-child{width:14px}
+#period{width:min(336px,84vw);max-height:55dvh;overflow:auto}
+label,#period .flex{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:.82rem}
+label{margin-bottom:12px}
+label input{width:146px;padding-inline:6px}
+#legend,#groups{display:flex;align-items:center;background:var(--soft);border-radius:13px;padding:4px;gap:2px}
+#legend{margin:17px var(--space) 20px;width:fit-content;max-width:calc(100% - 2 * var(--space));flex-wrap:wrap}
+#legend button,#groups button{height:31px;font-size:.83rem;border:0;border-radius:10px;background:none;color:var(--muted);padding-inline:13px}
+#legend button:hover,#groups button:hover{color:var(--ink)}
+#legend [aria-pressed=true],#groups [aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 4px #0002,0 0 0 1px #00000006}
+i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.grid{display:grid;grid-template-columns:14% 20% minmax(0,1fr) 75px;align-items:center;margin-inline:var(--space);min-height:45px;font-size:.875rem;gap:5px}
+.grid>div:last-child{text-align:right}
+.axis,th{color:var(--muted);font-size:.77rem;font-weight:500;letter-spacing:.005em}
+.axis{min-height:34px;border-bottom:1px solid var(--line)}
+.axis .plot{height:32px}
+.item{cursor:pointer;border-bottom:1px solid var(--line)}
+.item.selected{background:var(--soft);box-shadow:inset 3px 0 var(--ink)}
+.item.selected strong{padding-left:9px}
+.grid strong{font-weight:570;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.01em}
+.grid:focus-visible{border-radius:6px}
+.bands{display:flex;gap:2px 9px;flex-wrap:wrap;align-items:center;font-size:.79rem;padding-block:5px}
+.bands span{display:flex;align-items:center;gap:6px}
+.bands small{font-size:.75rem}
+.plot{position:relative;align-self:stretch;display:flex;align-items:center;margin-inline:16px;min-width:0}
+.plot b,.plot em,.plot span,.plot u{position:absolute}
+.plot b{border-left:1px dashed var(--line);height:100%}
+.plot em{font-style:normal;transform:translateX(-50%);font-size:.74rem}
+.plot span{width:4px;border-radius:3px;transform:translateX(-50%);opacity:.91}
+.plot span:hover{opacity:1;box-shadow:0 0 0 2px var(--c);z-index:1}
+.plot u{border-left:1.5px dashed var(--ink);height:100%;pointer-events:none}
+#chartfoot,footer{justify-content:space-between;flex-wrap:wrap}
+#chartfoot{padding:8px var(--space);min-height:52px}
+#expand{margin-left:-9px}
+#expand svg{width:14px}
+#chartfoot small{margin-left:auto}
+#tip{position:fixed;pointer-events:none;padding:9px 13px;background:var(--ink);color:var(--surface);box-shadow:var(--elevation);font-size:.8rem;border-radius:10px;max-width:290px;z-index:11}
+
+/* 文献 */
+#research.withPapers{display:grid;grid-template-columns:minmax(0,1fr) clamp(268px,29%,375px);gap:18px;align-items:start}
+#papers{--space:20px;display:flex;flex-direction:column;overflow:hidden;max-height:clamp(440px,var(--timeline-height,680px),82vh)}
+#papers .title{padding-top:21px;gap:8px}
+#refreshPapers{margin-left:auto;font-size:.8rem;height:30px}
+#hidePapers,#close{width:28px;height:28px;background:var(--soft);padding:0}
+#paperSource,#paperStatus{font-size:.77rem;color:var(--muted);margin:7px var(--space) 0;overflow-wrap:anywhere}
+#paperStatus{margin:12px var(--space) 16px}
+#paperStatus:empty{display:none}
+#manualPaper{display:flex;margin:13px var(--space) 0;gap:6px}
+#manualPaper input,#groups button{flex:1}
+#groups{margin:15px var(--space) 0}
+#papersList{overflow:auto;overscroll-behavior:contain;position:relative}
+#papersList summary{display:flex;align-items:center;gap:7px;list-style:none;padding:13px var(--space);font-size:.88rem;font-weight:580;border-top:1px solid var(--line)}
+#papersList summary::-webkit-details-marker{display:none}
+#papersList summary small{font-weight:450;margin-left:auto}
+#papersList summary:after{content:'';height:6px;width:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);margin:0 3px 3px 7px;transition:transform .18s}
+#papersList details[open] summary:after{transform:rotate(225deg);margin-bottom:-3px}
+#papersList details[open] summary{background:var(--hover)}
+#papersList article{margin:0 var(--space);padding:16px 0;overflow-wrap:anywhere}
+#papersList article+article{border-top:1px solid var(--line)}
+#papersList h3{font-size:.93rem;font-weight:560;margin-bottom:6px;line-height:1.38;letter-spacing:-.01em}
+.paperTags,.doi{font-size:.78rem;margin-top:6px}
+.paperTags{color:var(--muted)}
+.doi a,#body a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--muted)}
+
+/* 明细与弹窗 */
+#details{margin-top:22px}
+#details .title{padding-bottom:15px}
+.scroll{overflow:auto;padding:0 var(--space)}
+table{border-collapse:collapse;width:100%;font-size:.835rem;white-space:nowrap;text-align:left}
+th,td{padding:11px 12px;border-bottom:1px solid var(--line)}
+td{max-width:162px;overflow:hidden;text-overflow:ellipsis}
+th:first-child,td:first-child{padding-left:0}
+td:last-child{padding-right:1px;color:var(--muted);font-size:1.15rem}
+td:nth-child(3){max-width:225px}
+td i{margin-right:7px}
+tbody tr{cursor:pointer}
+#pages{justify-content:flex-end;padding:16px var(--space)}
+#pages input{width:66px;height:32px;padding:0 7px}
+footer{margin:20px 0 32px;flex-wrap:nowrap}
+dialog{width:min(590px,93%);border:1px solid var(--line);border-radius:24px;padding:25px;color:inherit;background:var(--surface);max-height:85dvh;box-shadow:var(--popup)}
+dialog::backdrop{background:#10101459;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+body:has(dialog[open]){overflow:hidden}
+#body{overflow-wrap:anywhere;font-size:.88rem;line-height:1.7}
+#body h3{margin-top:22px}
+dl{display:grid;grid-template-columns:minmax(100px,30%) 1fr;margin:15px 0}
+dt,dd{margin:0;padding:8px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--muted)}
+
+/* 时间轴按面板本身的宽度排版 */
+@container timeline (max-width:1000px){
+ #timeline>*{--space:20px}
+ .grid{grid-template-columns:123px 158px minmax(0,1fr) 61px}
+ #legend button{padding-inline:10px}
+ .bands{gap:3px 6px}
+ .bands span{gap:4px}
+}
+@container timeline (max-width:790px){
+ .grid{grid-template-columns:104px 122px minmax(0,1fr) 56px;font-size:.81rem}
+ .bands,.bands small{font-size:.72rem}
+ #legend button{padding-inline:7px;font-size:.78rem}
+ #chartfoot small{display:none}
+ #chartfoot:has([hidden]){display:none}
+}
+@container timeline (max-width:680px){
+ #timeline>*{--space:15px}
+ #timeline .title{gap:6px;padding-top:16px}
+ #summary{order:4;width:100%;font-size:.78rem}
+ .right{max-width:56%}
+ #legend{margin-block:13px;gap:3px;background:none;padding:0}
+ #legend button{height:33px;border-radius:18px;padding-inline:10px;background:var(--soft);gap:5px}
+ #legend [aria-pressed=true],#legend [aria-pressed=true]:hover{background:var(--ink);color:var(--surface);box-shadow:none}
+ .grid{grid-template-columns:116px minmax(0,1fr) 52px;gap:0 3px}
+ .item{min-height:59px}
+ .item .plot,.item>div:last-child{grid-row:1/3;grid-column:2}
+ .item>div:last-child{grid-column:3}
+ .item strong{align-self:end;padding-top:6px}
+ .bands{grid-column:1;align-self:start;padding:1px 0 7px}
+ .bands i{width:6px;height:6px}
+ .axis div:nth-child(2){display:none}
+ .plot em,.axis{font-size:.71rem}
+ .plot{margin-inline:10px}
+ .item.selected .bands{padding-left:9px}
+}
+@container timeline (max-width:420px){
+ .grid{grid-template-columns:99px minmax(0,1fr) 45px}
+ .grid strong,.grid>div:last-child{font-size:.75rem}
+ .bands,.bands small{font-size:.68rem}
+ .bands small{width:100%}
+ .plot{margin-inline:6px}
+ #legend button{font-size:.75rem;padding-inline:8px}
+ #dates{font-size:.78rem;gap:5px;padding-inline:9px}
+}
+@media(max-width:1020px){
+ .brand{display:none}
+ .lead{gap:12px}
+ #sphere{width:62px;height:62px}
+ .actions>*{padding-inline:12px;font-size:.81rem}
+ #coords{gap:2px 10px;font-size:.81rem}
+ #research.withPapers{gap:12px}
+ #papers{--space:15px}
+}
+@media(max-width:895px){
+ .lead{flex-wrap:wrap;margin:23px 0 20px}
+ .actions{width:100%;margin:3px 0 0}
+ .actions>*{padding-inline:16px}
+ .target{flex:1}
+ #query{width:52%}
+ h2{font-size:1.1rem}
+ #papers{max-height:clamp(440px,var(--timeline-height,680px),85vh)}
+ #details .title{gap:8px}
+ footer{flex-wrap:wrap}
+}
+@media(max-width:720px){
+ :root{--header:108px}
+ .wrap{width:94%}
+ header .wrap{flex-wrap:wrap;gap:4px;padding:6px 3px 11px}
+ #query{position:relative;order:3;width:100%;left:auto;transform:none}
+ #q{font-size:1rem;height:33px}
+ #query>button{height:33px}
+ .logo{font-size:1.3rem}
+ .logo svg{width:28px;height:28px}
+ .card{border-radius:18px}
+ #papers{--space:13px}
+ #research.withPapers{grid-template-columns:minmax(0,1fr) 245px}
+ #period{width:min(320px,82vw)}
+ .withPapers #period{width:min(320px,calc(94vw - 287px))}
+ #count{order:4;width:100%}
+ #details .title{padding-block:15px}
+ #reset{order:5}
+ #pages{gap:6px}
+ #coords b{margin-right:3px}
+ .actions{gap:6px}
+ .actions>*{flex:1 0 auto;padding-inline:8px;gap:5px;font-size:.77rem}
+ .actions svg{width:15px}
+ #sphere{width:53px;height:53px}
+ #coords{font-size:.75rem;gap:2px 7px}
+ #coords b{font-size:.72rem}
+}
+@media(max-width:599px){
+ #research.withPapers{display:block}
+ .withPapers #period{width:min(320px,82vw)}
+ #papers{--space:17px;margin-top:16px;max-height:calc(100dvh - var(--header) - 28px)}
+ #papersList{overscroll-behavior:auto}
+ #details{margin-top:16px}
+ .lead{margin-inline:4px}
+ #chartfoot{min-height:0}
+}
+@media(max-width:385px){
+ .actions svg,#sphere{display:none}
+ .actions>*{padding-inline:6px}
+ h1{font-size:1.63rem}
+ #pages button{padding-inline:8px}
+ #pages{gap:5px;padding-inline:7px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes appear{from{opacity:0;transform:scale(.975)}}
+ .pop,dialog[open],#papers{animation:appear .18s ease-out}
+ #papers{transform-origin:top right}
+}
+@media(prefers-reduced-motion:reduce){
+ *,:before,:after{transition:none!important}
+ button:active:not(:disabled),.btn:active{transform:none;opacity:.7}
+}
+@media(prefers-color-scheme:dark){
+ :root{color-scheme:dark;--ink:#f5f5f7;--muted:#b1b1b8;--surface:#1c1c1e;--soft:#303033;--line:#ffffff20;--page:#0c0c0e;--chrome:#161618de;--hover:#ffffff10;--elevation:0 0 0 1px #ffffff0c}
+ .plot span,i{filter:brightness(1.25)}
+ #sphere circle:first-child{fill:var(--soft)}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ header{background:var(--surface);backdrop-filter:none}
+ dialog::backdrop{backdrop-filter:none;background:#0009}
+}
+@media(prefers-contrast:more){:root{--muted:var(--ink);--line:var(--ink)}}
